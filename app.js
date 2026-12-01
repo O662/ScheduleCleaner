@@ -7,6 +7,10 @@
   var LATEST_END = 23 * 60 + 45; // quick picks never push the end past 11:45 PM
   var QUICK_HOURS = [4, 5, 6, 7, 8]; // work hours; lunch is added on top
   var EDGE_GRAB_PX = 28;
+  // Common times the handles stick to while dragging. Neighbors (6:00, 10:45) are still reachable.
+  var SNAP_STARTS = [5 * 60 + 45]; // 5:45 AM
+  var SNAP_ENDS = [23 * 60];       // 11:00 PM
+  var SNAP_ZONE = 12;              // minutes of "pull" on each side of a snap time
 
   var $ = function (id) { return document.getElementById(id); };
   var track = $('track'), block = $('block'), marks = $('marks'), bubble = $('bubble');
@@ -45,6 +49,12 @@
     d.innerHTML = '<span>' + ((h + 11) % 12 + 1) + (h < 12 ? 'a' : 'p') + '</span>';
     hours.appendChild(d);
   }
+  SNAP_STARTS.concat(SNAP_ENDS).forEach(function (m) {
+    var s = document.createElement('div');
+    s.className = 'snap';
+    s.style.top = pct(m) + '%';
+    hours.appendChild(s);
+  });
 
   function render() {
     var r = Schedule.compute(state.start, state.end, state.mode === 'gas' ? 'gas' : state.mode);
@@ -82,7 +92,7 @@
     marks.innerHTML = mhtml;
   }
 
-  function buzz() { if (navigator.vibrate) { try { navigator.vibrate(4); } catch (e) {} } }
+  function buzz(strong) { if (navigator.vibrate) { try { navigator.vibrate(strong ? 18 : 4); } catch (e) {} } }
 
   function setTimes(start, end) {
     start = Math.max(RANGE_START, Math.min(start, RANGE_END - MIN_LEN));
@@ -97,12 +107,18 @@
   // ---- Dragging ----
   var drag = null;
 
-  function minuteAt(clientY) {
+  function rawMinuteAt(clientY) {
     var r = track.getBoundingClientRect();
     var f = (clientY - r.top) / r.height;
-    var m = RANGE_START + f * (RANGE_END - RANGE_START);
-    return Math.round(m / STEP) * STEP;
+    return RANGE_START + f * (RANGE_END - RANGE_START);
   }
+  function snapTo(points, raw) {
+    for (var i = 0; i < points.length; i++) {
+      if (Math.abs(raw - points[i]) <= SNAP_ZONE) return points[i];
+    }
+    return null;
+  }
+  function roundStep(raw) { return Math.round(raw / STEP) * STEP; }
   function yOf(min) {
     var r = track.getBoundingClientRect();
     return r.top + (pct(min) / 100) * r.height;
@@ -121,7 +137,7 @@
 
   track.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
-    var m = minuteAt(ev.clientY);
+    var m = rawMinuteAt(ev.clientY);
     var ys = yOf(state.start), ye = yOf(state.end), y = ev.clientY;
     var what;
     if (Math.abs(y - ys) <= EDGE_GRAB_PX && Math.abs(y - ys) <= Math.abs(y - ye)) what = 'start';
@@ -130,21 +146,33 @@
     else what = y < ys ? 'start' : 'end';
 
     drag = { what: what, id: ev.pointerId, offset: m - state.start, len: state.end - state.start };
-    track.setPointerCapture(ev.pointerId);
+    try { track.setPointerCapture(ev.pointerId); } catch (e) {}
     onMove(ev);
   });
 
   function onMove(ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    var m = minuteAt(ev.clientY);
-    var changed;
-    if (drag.what === 'start') changed = setTimes(m, state.end);
-    else if (drag.what === 'end') changed = setTimes(state.start, m);
-    else {
-      var s = Math.max(RANGE_START, Math.min(m - drag.offset, RANGE_END - drag.len));
+    var raw = rawMinuteAt(ev.clientY);
+    var changed, snapped = null;
+    if (drag.what === 'start') {
+      snapped = snapTo(SNAP_STARTS, raw);
+      changed = setTimes(snapped !== null ? snapped : roundStep(raw), state.end);
+    } else if (drag.what === 'end') {
+      snapped = snapTo(SNAP_ENDS, raw);
+      changed = setTimes(state.start, snapped !== null ? snapped : roundStep(raw));
+    } else {
+      var rawStart = raw - drag.offset;
+      var s = snapTo(SNAP_STARTS, rawStart);
+      if (s === null) {
+        var e = snapTo(SNAP_ENDS, rawStart + drag.len);
+        s = e !== null ? e - drag.len : null;
+      }
+      snapped = s;
+      if (s === null) s = roundStep(rawStart);
+      s = Math.max(RANGE_START, Math.min(s, RANGE_END - drag.len));
       changed = setTimes(s, s + drag.len);
     }
-    if (changed) { buzz(); render(); }
+    if (changed) { buzz(snapped !== null); render(); }
     showBubble();
   }
 

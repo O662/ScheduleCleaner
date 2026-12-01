@@ -122,7 +122,7 @@
 
     if (mode === 'gas') {
       return { start: GAS_MID.start, end: GAS_MID.end, length: GAS_MID.end - GAS_MID.start,
-        events: GAS_MID.events.slice(), notes: ['Gas Mid schedule'] };
+        events: GAS_MID.events.slice(), notes: [] };
     }
 
     var lunchLen = length > 8 * 60 + 30 ? LONG_LUNCH : LUNCH;
