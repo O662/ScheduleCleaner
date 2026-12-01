@@ -153,7 +153,22 @@
     return { start: start, end: end, length: length, events: events, notes: notes };
   }
 
-  var api = { compute: compute, roundTo15: roundTo15, SCO_ENDS: SCO_ENDS, GAS_MID: GAS_MID };
+  // Lunch length (minutes) for a shift of the given total length.
+  function lunchFor(length) {
+    if (length <= 7 * 60) return 0;
+    return length > 8 * 60 + 30 ? LONG_LUNCH : LUNCH;
+  }
+
+  // Shortest total shift length whose work time (excluding lunch) equals `work`.
+  function totalForWork(work) {
+    for (var t = work; t <= work + LONG_LUNCH; t += STEP) {
+      if (t - lunchFor(t) === work) return t;
+    }
+    return work + LONG_LUNCH;
+  }
+
+  var api = { compute: compute, roundTo15: roundTo15, lunchFor: lunchFor, totalForWork: totalForWork,
+    SCO_ENDS: SCO_ENDS, GAS_MID: GAS_MID };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Schedule = api;
 })(this);

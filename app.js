@@ -4,6 +4,8 @@
   var RANGE_END = 24 * 60;
   var STEP = 15;
   var MIN_LEN = 60;
+  var LATEST_END = 23 * 60 + 45; // quick picks never push the end past 11:45 PM
+  var QUICK_HOURS = [4, 5, 6, 7, 8, 9, 10]; // work hours; lunch is added on top
   var EDGE_GRAB_PX = 28;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -29,6 +31,7 @@
   function pct(min) { return ((min - RANGE_START) / (RANGE_END - RANGE_START)) * 100; }
   function duration(min) {
     var h = Math.floor(min / 60), m = min % 60;
+    if (!h) return m + 'm';
     return h + 'h' + (m ? ' ' + m + 'm' : '');
   }
 
@@ -56,7 +59,12 @@
     hEnd.setAttribute('aria-valuetext', fmt(state.end) + ' ' + ampm(state.end));
 
     $('shiftTimes').textContent = fmt(r.start) + ' – ' + fmt(r.end);
-    $('shiftLen').textContent = duration(r.length);
+    var lunch = r.events.reduce(function (a, e) { return a + (e.type === 'lunch' ? e.length : 0); }, 0);
+    var work = r.length - lunch;
+    $('shiftLen').textContent = duration(work) + (lunch ? ' + ' + duration(lunch) + ' lunch' : '');
+    document.querySelectorAll('.len').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.hours) * 60 === work));
+    });
     $('note').textContent = (r.notes || []).join(' · ');
     $('events').classList.toggle('many', r.events.length >= 4);
 
@@ -164,6 +172,24 @@
   }
   hStart.addEventListener('keydown', keyNudge('start'));
   hEnd.addEventListener('keydown', keyNudge('end'));
+
+  // Quick length picks: keep the start, set the end. If that passes 11:45 PM,
+  // pin the end at 11:45 and move the start earlier instead.
+  var lengths = $('lengths');
+  QUICK_HOURS.forEach(function (h) {
+    var b = document.createElement('button');
+    b.className = 'len';
+    b.dataset.hours = h;
+    b.textContent = h + 'h';
+    b.addEventListener('click', function () {
+      var total = Schedule.totalForWork(h * 60);
+      var start = state.start, end = start + total;
+      if (end > LATEST_END) { end = LATEST_END; start = end - total; }
+      setTimes(start, end);
+      buzz(); render(); save();
+    });
+    lengths.appendChild(b);
+  });
 
   // Mode chips
   document.querySelectorAll('.mode').forEach(function (b) {

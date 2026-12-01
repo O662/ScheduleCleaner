@@ -5,6 +5,8 @@ Drag a shift on the timeline with your thumb; break and lunch times update insta
 - **Drag the top/bottom handle** to set start/end (snaps to 15 min).
 - **Drag the middle of the shift** to slide the whole shift, keeping its length.
 - **Tap above/below the shift** to jump that end there.
+- **Quick picks (4h–10h)** set the shift to that many *work* hours from the current start, with lunch added on top (8h → 8h + 30m lunch = 8:30 shift). If the end would pass 11:45 PM, the end stops at 11:45 and the start moves earlier instead.
+- Shift length shows as work time + lunch, e.g. `8h + 30m lunch`.
 - Your last shift and mode are remembered.
 
 ## Rules
