@@ -134,18 +134,14 @@
     if (mode === 'sco') {
       var lateRule = SCO_ENDS.indexOf(end) !== -1 && start < SCO_LATE_BREAK;
       var pins = [];
-      if (lateRule) pins.push({ index: n - 1, time: SCO_LATE_BREAK, note: 'SCO: break at 8:45' });
-      if (n >= 2 || !lateRule) pins.push({ index: 0, time: start + SCO_FIRST_AFTER, note: 'SCO: first break 2h in' });
+      if (lateRule) pins.push({ index: n - 1, time: SCO_LATE_BREAK });
+      if (n >= 2 || !lateRule) pins.push({ index: 0, time: start + SCO_FIRST_AFTER });
 
       events = layout(start, end, types, lunchLen, pins);
       if (!events && pins.length > 1) {
         // Both pins don't fit together; keep the 8:45 rule.
         pins = pins.slice(0, 1);
         events = layout(start, end, types, lunchLen, pins);
-      }
-      if (events) {
-        notes = pins.slice().sort(function (a, b) { return a.index - b.index; })
-          .map(function (p) { return p.note; });
       }
     }
 

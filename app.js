@@ -175,6 +175,13 @@
 
   // Quick length picks: keep the start, set the end. If that passes 11:45 PM,
   // pin the end at 11:45 and move the start earlier instead.
+  function setWorkHours(h) {
+    var total = Schedule.totalForWork(h * 60);
+    var start = state.start, end = start + total;
+    if (end > LATEST_END) { end = LATEST_END; start = end - total; }
+    setTimes(start, end);
+  }
+
   var lengths = $('lengths');
   QUICK_HOURS.forEach(function (h) {
     var b = document.createElement('button');
@@ -182,10 +189,7 @@
     b.dataset.hours = h;
     b.textContent = h + 'h';
     b.addEventListener('click', function () {
-      var total = Schedule.totalForWork(h * 60);
-      var start = state.start, end = start + total;
-      if (end > LATEST_END) { end = LATEST_END; start = end - total; }
-      setTimes(start, end);
+      setWorkHours(h);
       buzz(); render(); save();
     });
     lengths.appendChild(b);
@@ -194,6 +198,10 @@
   // Mode chips
   document.querySelectorAll('.mode').forEach(function (b) {
     b.addEventListener('click', function () {
+      if (b.dataset.mode === 'sco') {
+        state.mode = 'regular';
+        setWorkHours(6);
+      }
       state.mode = b.dataset.mode;
       if (state.mode === 'gas') {
         state.start = Schedule.GAS_MID.start;
