@@ -57,11 +57,12 @@
 
     $('shiftTimes').textContent = fmt(r.start) + ' – ' + fmt(r.end);
     $('shiftLen').textContent = duration(r.length);
-    $('note').textContent = r.note || '';
+    $('note').textContent = (r.notes || []).join(' · ');
+    $('events').classList.toggle('many', r.events.length >= 4);
 
     var html = '', mhtml = '', n = 0;
     r.events.forEach(function (e) {
-      var label = e.type === 'lunch' ? 'Lunch' : 'Break ' + (++n);
+      var label = e.type === 'lunch' ? 'Lunch · ' + (e.length === 60 ? '1 hr' : '30 min') : 'Break ' + (++n);
       html += '<li class="ev ' + e.type + '"><div class="ev-label">' + label + '</div>' +
         '<div class="ev-time">' + fmt(e.start) + '<small>' + ampm(e.start) + '</small></div>' +
         '<div class="ev-end">until ' + fmt(e.start + e.length) + '</div></li>';

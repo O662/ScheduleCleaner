@@ -13,12 +13,15 @@ Drag a shift on the timeline with your thumb; break and lunch times update insta
 | Under 6h | 1 break, in the middle |
 | 6h – 7h | 2 breaks |
 | Over 7h | break, 30m lunch, break |
+| Over 8h30 | lunch becomes 1 hour |
+| Over 10h | breaks so nobody works more than 2h straight; one of those stops is the 1h lunch |
 
 Work time between breaks is split as evenly as 15-minute steps allow; when it can't be exact, the earlier stretches get the extra 15 minutes.
 
 **Exceptions**
 - **Gas Mid**: always 11:00–7:30 → break 1:00, lunch 3:00, break 5:45.
-- **SCO** ending at 11:00, 11:15 or 11:30 PM → last break at 8:45 PM; earlier breaks/lunch spread evenly before it.
+- **SCO**: first break is exactly 2 hours after the shift starts.
+- **SCO** ending at 11:00, 11:15 or 11:30 PM → last break at 8:45 PM. Anything between the fixed breaks is spread evenly.
 
 Rules live in [`schedule.js`](schedule.js).
 

@@ -7,7 +7,8 @@
   --shift: #2f6fed;
   --shift-soft: #dbe6fd;
   --break: #e8890c;
-  --lunch: #12a150;
+  --lunch: #1fb35f;
+  --on-event: #15120c;
   --chip: #ebe9e4;
   --chip-on: #16181d;
   --chip-on-ink: #ffffff;
@@ -128,22 +129,26 @@ body {
 .mark.lunch { background: var(--lunch); }
 
 /* Results */
-.results { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.results { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
 .shift-times { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .shift-len { color: var(--muted); font-size: 14px; margin-top: 2px; }
 
 .events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .ev {
-  background: var(--surface);
+  background: var(--break);
+  color: var(--on-event);
   border-radius: 14px;
   padding: 12px 14px;
-  border-left: 6px solid var(--break);
 }
-.ev.lunch { border-left-color: var(--lunch); }
-.ev-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ev.lunch { background: var(--lunch); }
+.ev-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .72; }
 .ev-time { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.05; }
-.ev-time small { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
-.ev-end { font-size: 13px; color: var(--muted); }
+.ev-time small { font-size: 14px; font-weight: 700; opacity: .72; margin-left: 4px; letter-spacing: 0; }
+.ev-end { font-size: 13px; font-weight: 600; opacity: .72; }
+.events.many { gap: 8px; }
+.events.many .ev { padding: 8px 12px; }
+.events.many .ev-time { font-size: 26px; }
+.events.many .ev-end { display: none; }
 .note { font-size: 13px; color: var(--muted); }
 
 /* Drag readout */
@@ -164,4 +169,5 @@ body {
 
 @media (min-height: 760px) {
   .ev-time { font-size: 40px; }
+  .events.many .ev-time { font-size: 30px; }
 }
