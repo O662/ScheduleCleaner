@@ -49,12 +49,6 @@
     d.innerHTML = '<span>' + ((h + 11) % 12 + 1) + (h < 12 ? 'a' : 'p') + '</span>';
     hours.appendChild(d);
   }
-  SNAP_STARTS.concat(SNAP_ENDS).forEach(function (m) {
-    var s = document.createElement('div');
-    s.className = 'snap';
-    s.style.top = pct(m) + '%';
-    hours.appendChild(s);
-  });
 
   function render() {
     var r = Schedule.compute(state.start, state.end, state.mode === 'gas' ? 'gas' : state.mode);

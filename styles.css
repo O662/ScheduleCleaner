@@ -109,13 +109,6 @@ body {
 }
 .hour span { position: absolute; top: -7px; left: 0; background: var(--bg); padding-right: 4px; font-variant-numeric: tabular-nums; }
 
-.snap {
-  position: absolute;
-  left: 34px; right: 0;
-  border-top: 2px dashed var(--shift);
-  opacity: .45;
-}
-
 .block {
   position: absolute;
   left: 34px; right: 0;
