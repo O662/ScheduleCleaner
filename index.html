@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Break Planner</title>
+  <meta name="description" content="Drag your shift, get your break and lunch times instantly.">
+  <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Breaks">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <div class="modes" role="radiogroup" aria-label="Shift type">
+      <button class="mode" role="radio" data-mode="regular">Regular</button>
+      <button class="mode" role="radio" data-mode="sco">SCO</button>
+      <button class="mode" role="radio" data-mode="gas">Gas Mid</button>
+    </div>
+
+    <div class="body">
+      <div class="track" id="track" aria-label="Shift timeline">
+        <div class="hours" id="hours"></div>
+        <div class="block" id="block">
+          <div class="handle top" id="hStart" role="slider" tabindex="0" aria-label="Shift start"></div>
+          <div class="handle bottom" id="hEnd" role="slider" tabindex="0" aria-label="Shift end"></div>
+        </div>
+        <div id="marks"></div>
+      </div>
+
+      <section class="results" aria-live="polite">
+        <div class="shift">
+          <div class="shift-times" id="shiftTimes"></div>
+          <div class="shift-len" id="shiftLen"></div>
+        </div>
+        <ol class="events" id="events"></ol>
+        <div class="note" id="note"></div>
+      </section>
+    </div>
+
+    <div class="bubble" id="bubble" hidden></div>
+  </main>
+
+  <script src="schedule.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

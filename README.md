@@ -1,2 +1,26 @@
-# ScheduleCleaner
+# ScheduleCleaner – Break Planner
 
+Drag a shift on the timeline with your thumb; break and lunch times update instantly.
+
+- **Drag the top/bottom handle** to set start/end (snaps to 15 min).
+- **Drag the middle of the shift** to slide the whole shift, keeping its length.
+- **Tap above/below the shift** to jump that end there.
+- Your last shift and mode are remembered.
+
+## Rules
+| Shift length | Gets |
+|---|---|
+| Under 6h | 1 break, in the middle |
+| 6h – 7h | 2 breaks |
+| Over 7h | break, 30m lunch, break |
+
+Work time between breaks is split as evenly as 15-minute steps allow; when it can't be exact, the earlier stretches get the extra 15 minutes.
+
+**Exceptions**
+- **Gas Mid**: always 11:00–7:30 → break 1:00, lunch 3:00, break 5:45.
+- **SCO** ending at 11:00, 11:15 or 11:30 PM → last break at 8:45 PM; earlier breaks/lunch spread evenly before it.
+
+Rules live in [`schedule.js`](schedule.js).
+
+## Hosting
+Static site (no build). Enable GitHub Pages on `main` / root. Because `O662.github.io` uses the custom domain `www.malcolmferguson.com`, this repo is served at `https://www.malcolmferguson.com/ScheduleCleaner/`.
