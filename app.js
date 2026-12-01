@@ -5,7 +5,7 @@
   var STEP = 15;
   var MIN_LEN = 60;
   var LATEST_END = 23 * 60 + 45; // quick picks never push the end past 11:45 PM
-  var QUICK_HOURS = [4, 5, 6, 7, 8, 9, 10]; // work hours; lunch is added on top
+  var QUICK_HOURS = [4, 5, 6, 7, 8]; // work hours; lunch is added on top
   var EDGE_GRAB_PX = 28;
 
   var $ = function (id) { return document.getElementById(id); };
